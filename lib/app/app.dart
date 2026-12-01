@@ -10,7 +10,7 @@ class ClubTiviApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'clubTivi',
+      title: 'JaeTivi',
       debugShowCheckedModeBanner: false,
       theme: ClubTiviTheme.dark,
       routerConfig: router,
