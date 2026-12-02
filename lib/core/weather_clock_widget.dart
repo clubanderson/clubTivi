@@ -37,6 +37,7 @@ class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
   @override
   Widget build(BuildContext context) {
     final weather = ref.watch(weatherProvider);
+    final useF = ref.watch(weatherUseFahrenheitProvider);
     const style = TextStyle(color: Colors.white70, fontSize: 12);
 
     return Padding(
@@ -46,7 +47,7 @@ class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
         children: [
           if (weather != null) ...[
             Text(
-              '${weather.icon} ${weather.tempF.round()}°F ${weather.city}',
+              '${weather.icon} ${useF ? (weather.tempC * 9 / 5 + 32).round() : weather.tempC.round()}°${useF ? "F" : "C"} ${weather.city}',
               style: style,
             ),
             const SizedBox(width: 8),

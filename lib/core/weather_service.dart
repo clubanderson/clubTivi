@@ -5,17 +5,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const weatherZipKey = 'weather_zipcode';
 const weatherCityKey = 'weather_city_name';
+const weatherFahrenheitKey = 'weather_use_fahrenheit';
 
 class WeatherData {
   final String city;
-  final double tempF;
+  final double tempC;
   final int weatherCode;
   final String icon;
   final DateTime fetchedAt;
 
   WeatherData({
     required this.city,
-    required this.tempF,
+    required this.tempC,
     required this.weatherCode,
     required this.icon,
     required this.fetchedAt,
@@ -87,7 +88,7 @@ class WeatherNotifier extends StateNotifier<WeatherData?> {
       // Fallback to IP-based geolocation
       if (lat == null || lon == null) {
         final locResp = await http.get(Uri.parse('https://ipapi.co/json/'));
-        if (locResp.statusCode != 200) return;
+        if (locResp.statusCode != 200) throw Exception('ipapi status');
         final loc = jsonDecode(locResp.body);
         lat = (loc['latitude'] as num).toDouble();
         lon = (loc['longitude'] as num).toDouble();
@@ -105,9 +106,9 @@ class WeatherNotifier extends StateNotifier<WeatherData?> {
         'https://api.open-meteo.com/v1/forecast'
         '?latitude=$lat&longitude=$lon'
         '&current=temperature_2m,weather_code'
-        '&temperature_unit=fahrenheit',
+        '&temperature_unit=celsius',
       ));
-      if (wxResp.statusCode != 200) return;
+      if (wxResp.statusCode != 200) throw Exception('weather status');
       final wx = jsonDecode(wxResp.body);
       final current = wx['current'];
       final temp = (current['temperature_2m'] as num).toDouble();
@@ -115,7 +116,7 @@ class WeatherNotifier extends StateNotifier<WeatherData?> {
 
       state = WeatherData(
         city: city,
-        tempF: temp,
+        tempC: temp,
         weatherCode: code,
         icon: _weatherCodeToIcon(code),
         fetchedAt: DateTime.now(),
@@ -128,6 +129,30 @@ class WeatherNotifier extends StateNotifier<WeatherData?> {
     Future.delayed(const Duration(minutes: 30), _fetch);
   }
 }
+
+/// Whether temperatures are shown in Fahrenheit (default: Celsius).
+class WeatherUnitNotifier extends StateNotifier<bool> {
+  WeatherUnitNotifier() : super(false) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    state = prefs.getBool(weatherFahrenheitKey) ?? false;
+  }
+
+  Future<void> setFahrenheit(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(weatherFahrenheitKey, value);
+    if (mounted) state = value;
+  }
+}
+
+final weatherUseFahrenheitProvider =
+    StateNotifierProvider<WeatherUnitNotifier, bool>((ref) {
+  return WeatherUnitNotifier();
+});
 
 final weatherProvider =
     StateNotifierProvider<WeatherNotifier, WeatherData?>((ref) {

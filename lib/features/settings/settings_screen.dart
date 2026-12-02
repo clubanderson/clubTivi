@@ -374,6 +374,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: 'Display',
             children: [
               _LocationTile(),
+              _TemperatureUnitTile(),
               _TimeFormatTile(),
             ],
           ),
@@ -1415,6 +1416,23 @@ class _LocationTileState extends ConsumerState<_LocationTile> {
     }
     // Trigger weather refresh
     ref.read(weatherProvider.notifier).refresh();
+  }
+}
+
+class _TemperatureUnitTile extends ConsumerWidget {
+  const _TemperatureUnitTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final useF = ref.watch(weatherUseFahrenheitProvider);
+    return SwitchListTile(
+      secondary: const Icon(Icons.thermostat_rounded),
+      title: const Text('Temperature in Fahrenheit'),
+      subtitle: Text(useF ? 'Fahrenheit' : 'Celsius'),
+      value: useF,
+      onChanged: (value) =>
+          ref.read(weatherUseFahrenheitProvider.notifier).setFahrenheit(value),
+    );
   }
 }
 
