@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'time_format.dart';
 import 'weather_service.dart';
 
 class WeatherClockWidget extends ConsumerStatefulWidget {
@@ -13,7 +14,7 @@ class WeatherClockWidget extends ConsumerStatefulWidget {
 
 class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
   late Timer _timer;
-  String _timeString = '';
+  // The time is formatted in build(), so it follows the 24-hour setting.
 
   @override
   void initState() {
@@ -24,7 +25,7 @@ class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
 
   void _updateTime() {
     setState(() {
-      _timeString = DateFormat('h:mm a').format(DateTime.now());
+      // Rebuild so build() reads the current time.
     });
   }
 
@@ -38,6 +39,9 @@ class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
   Widget build(BuildContext context) {
     final weather = ref.watch(weatherProvider);
     final useF = ref.watch(weatherUseFahrenheitProvider);
+    final use24 = ref.watch(use24HourTimeProvider);
+    final timeText =
+        DateFormat(use24 ? 'HH:mm' : 'h:mm a').format(DateTime.now());
     const style = TextStyle(color: Colors.white70, fontSize: 12);
 
     return Padding(
@@ -54,7 +58,7 @@ class _WeatherClockWidgetState extends ConsumerState<WeatherClockWidget> {
             Text('|', style: style.copyWith(color: Colors.white24)),
             const SizedBox(width: 8),
           ],
-          Text(_timeString, style: style),
+          Text(timeText, style: style),
         ],
       ),
     );

@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/countdown_snackbar.dart';
+import '../../core/time_format.dart';
 import '../../core/weather_service.dart';
 import '../../data/datasources/local/database.dart' as db;
 import '../../data/services/app_update_service.dart';
@@ -1464,6 +1465,11 @@ class _TimeFormatTileState extends State<_TimeFormatTile> {
       onChanged: (value) async {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('use_24_hour_time', value);
+        if (mounted) {
+          ProviderScope.containerOf(context)
+              .read(use24HourTimeProvider.notifier)
+              .update(value);
+        }
         setState(() => _use24Hour = value);
       },
     );
