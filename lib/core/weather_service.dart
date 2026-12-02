@@ -58,6 +58,38 @@ Future<Map<String, dynamic>?> geocodeZipcode(String zip) async {
   }
 }
 
+/// Looks up an approximate location from the public IP address, trying
+/// several free services in turn. Returns null if none of them answer.
+Future<Map<String, dynamic>?> _lookupIpLocation() async {
+  const services = <String>[
+    'https://ipapi.co/json/',
+    'https://ipwho.is/',
+    'https://get.geojs.io/v1/ip/geo.json',
+  ];
+  for (final url in services) {
+    try {
+      final resp = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 10));
+      if (resp.statusCode != 200) continue;
+      final data = jsonDecode(resp.body);
+      if (data is! Map) continue;
+      final lat = double.tryParse(data['latitude'].toString());
+      final lon = double.tryParse(data['longitude'].toString());
+      if (lat == null || lon == null) continue;
+      return {
+        'latitude': lat,
+        'longitude': lon,
+        'city': (data['city'] ?? '').toString(),
+        'postal': (data['postal'] ?? '').toString(),
+      };
+    } catch (_) {
+      continue;
+    }
+  }
+  return null;
+}
+
 class WeatherNotifier extends StateNotifier<WeatherData?> {
   WeatherNotifier() : super(null) {
     _fetch();
@@ -87,9 +119,9 @@ class WeatherNotifier extends StateNotifier<WeatherData?> {
 
       // Fallback to IP-based geolocation
       if (lat == null || lon == null) {
-        final locResp = await http.get(Uri.parse('https://ipapi.co/json/'));
-        if (locResp.statusCode != 200) throw Exception('ipapi status');
-        final loc = jsonDecode(locResp.body);
+        final ipLoc = await _lookupIpLocation();
+        if (ipLoc == null) throw Exception('ip lookup failed');
+        final loc = ipLoc;
         lat = (loc['latitude'] as num).toDouble();
         lon = (loc['longitude'] as num).toDouble();
         city = loc['city'] ?? '';
