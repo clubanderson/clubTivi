@@ -180,9 +180,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // If channels list is empty, this is a show/VOD stream — always start fresh
     final isShowStream = widget.channels.isEmpty;
 
-    if (isShowStream ||
-        !(playerService.player.state.playing ||
-            playerService.player.state.buffering)) {
+    if (widget.streamUrl.isNotEmpty &&
+        (isShowStream ||
+            !(playerService.player.state.playing ||
+                playerService.player.state.buffering))) {
       playerService.play(urls[_currentUrlIndex],
         channelId: widget.channels.isNotEmpty ? widget.channels[_channelIndex]['id'] as String? : null,
         epgChannelId: widget.channels.isNotEmpty ? widget.channels[_channelIndex]['epgChannelId'] as String? : null,
