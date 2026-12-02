@@ -1465,7 +1465,7 @@ class _TimeFormatTileState extends State<_TimeFormatTile> {
       onChanged: (value) async {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('use_24_hour_time', value);
-        if (mounted) {
+        if (context.mounted) {
           ProviderScope.containerOf(context)
               .read(use24HourTimeProvider.notifier)
               .update(value);
