@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 flutter_02.png
+
+node_modules/
+.wrangler/
